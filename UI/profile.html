@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+
+        /* Custom Scrollbar - Consistent with other pages */
+        .profile-options-container::-webkit-scrollbar,
+        .profile-detail-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .profile-options-container::-webkit-scrollbar-track,
+        .profile-detail-container::-webkit-scrollbar-track {
+            background: #111111;
+        }
+
+        .profile-options-container::-webkit-scrollbar-thumb,
+        .profile-detail-container::-webkit-scrollbar-thumb {
+            background: #2a2a2a;
+            border-radius: 3px;
+        }
+
+        .profile-options-container::-webkit-scrollbar-thumb:hover,
+        .profile-detail-container::-webkit-scrollbar-thumb:hover {
+            background: #333;
+        }
+
+        /* Left Navigation Bar - Consistent with other pages */
+        .nav-bar {
+            width: 70px;
+            background-color: #111111;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-right: 1px solid #1e1e1e;
+        }
+
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-icon:hover {
+            background-color: #1a1a1a;
+        }
+
+        .nav-icon.active {
+            background-color: #1a1a1a;
+        }
+
+        .nav-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #e0e0e0;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        /* Middle Column - Profile Options */
+        .profile-options {
+            width: 380px;
+            background-color: #111111;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1e1e1e;
+        }
+
+        .profile-header {
+            padding: 20px;
+            position: relative;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .profile-header::after {
+            content: '';
+            position: absolute;
+            left: -70px;
+            right: 0;
+            bottom: 0;
+            border-top: 2px solid #1e1e1e;
+        }
+
+        .profile-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .profile-info {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background-color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #2a2a2a;
+        }
+
+        .profile-avatar svg {
+            width: 32px;
+            height: 32px;
+            fill: #666;
+        }
+
+        .profile-text {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .profile-email {
+            font-size: 14px;
+            color: #a0a0a0;
+            margin-bottom: 8px;
+        }
+
+        .profile-since {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .profile-options-container {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+
+        .profile-options-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari and Opera */
+        }
+
+        .profile-section {
+            padding: 20px;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #e0e0e0;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-radius: 6px;
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .option-item:hover {
+            background-color: #1a1a1a;
+        }
+
+        .option-item.active {
+            background-color: #1a1a1a;
+            outline: 1px solid grey;
+        }
+
+        .option-text {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .option-value {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .logout-option {
+            color: #ff6b6b !important;
+            justify-content: center;
+            font-weight: 500;
+        }
+
+        /* Right Column - Profile Detail Pane */
+        .profile-detail-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #121212;
+        }
+
+        .profile-detail-header {
+            padding: 20.2px;
+            position: relative;
+            border-bottom: 2px solid #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .profile-detail-name {
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .profile-detail-container {
+            flex: 1;
+            padding: 20px 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .no-profile-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            text-align: center;
+        }
+
+        .no-profile-selected svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            fill: #666;
+        }
+
+        .profile-detail-section {
+            margin-bottom: 24px;
+        }
+
+        .profile-detail-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #e0e0e0;
+        }
+
+        .profile-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .info-item {
+            margin-bottom: 12px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #a0a0a0;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #666;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .knowledge-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .knowledge-title {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .knowledge-description {
+            font-size: 12px;
+            color: #a0a0a0;
+            line-height: 1.4;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #2a2a2a;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #e0e0e0;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #666;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Left Navigation Bar - Consistent with other pages -->
+   <div class="nav-bar">
+        <div class="nav-section">
+            <div class="logo">AI</div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                </svg>
+            </div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                </svg>
+            </div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-icon active">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                </svg>
+            </div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24 0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.82,11.69,4.82,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98 0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Column - Profile Options -->
+    <div class="profile-options">
+        <div class="profile-header">
+            <h1>Profile</h1>
+        </div>
+        <div class="profile-info">
+            <div class="profile-avatar">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                </svg>
+            </div>
+            <div class="profile-text">
+                <div class="profile-name">Manish_M</div>
+                <div class="profile-email">manish@gmail.com</div>
+                <div class="profile-since">Member since January 2024</div>
+            </div>
+        </div>
+        <div class="profile-options-container" id="profileOptionsContainer">
+            <!-- Account Section -->
+            <div class="profile-section">
+                <div class="section-title">Account</div>
+                <div class="option-item" data-option="edit-profile">
+                    <div class="option-text">Edit Profile</div>
+                </div>
+                <div class="option-item" data-option="change-password">
+                    <div class="option-text">Change Password</div>
+                </div>
+                <div class="option-item" data-option="privacy">
+                    <div class="option-text">Privacy Settings</div>
+                </div>
+            </div>
+
+            <!-- Preferences Section -->
+            <div class="profile-section">
+                <div class="section-title">Preferences</div>
+                <div class="option-item" data-option="language">
+                    <div class="option-text">Language</div>
+                    <div class="option-value">English</div>
+                </div>
+                <div class="option-item" data-option="theme">
+                    <div class="option-text">Theme</div>
+                    <div class="option-value">Dark</div>
+                </div>
+                <div class="option-item" data-option="notifications">
+                    <div class="option-text">Notifications</div>
+                    <div class="option-value">On</div>
+                </div>
+            </div>
+
+            <!-- Knowledge Base Section -->
+            <div class="profile-section">
+                <div class="section-title">My Knowledge Base</div>
+                <div class="option-item" data-option="services">
+                    <div class="option-text">BBMP Services | Departments</div>
+                </div>
+                <div class="option-item" data-option="complaints">
+                    <div class="option-text">Complaint Process Guide</div>
+                </div>
+                <div class="option-item" data-option="emergency">
+                    <div class="option-text">Emergency Contacts</div>
+                </div>
+                <div class="option-item" data-option="community">
+                    <div class="option-text">Community Guidelines</div>
+                </div>
+            </div>
+
+            <!-- Support Section -->
+            <div class="profile-section">
+                <div class="section-title">Support</div>
+                <div class="option-item" data-option="help">
+                    <div class="option-text">Help | Support</div>
+                </div>
+                <div class="option-item" data-option="about">
+                    <div class="option-text">About App</div>
+                </div>
+            </div>
+
+            <!-- Logout Section -->
+            <div class="profile-section">
+                <div class="option-item logout-option" data-option="logout">
+                    <div class="option-text">Logout</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column - Profile Detail Pane -->
+    <div class="profile-detail-pane">
+        <div class="profile-detail-header">
+            <div class="profile-detail-name" id="profileDetailName">Profile Details</div>
+        </div>
+        <div class="profile-detail-container" id="profileDetailContainer">
+            <div class="no-profile-selected">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                </svg>
+                <p>Select an option to view details</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Profile data
+        const PROFILE_DATA = {
+            name: "Manish_M",
+            email: "manish@gmail.com",
+            memberSince: "January 2024",
+            language: "English",
+            theme: "Dark",
+            notifications: true
+        };
+
+        let currentOption = null;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+           // Navigation handling - consistent with other pages
+            const navIcons = document.querySelectorAll('.nav-icon');
+            // Chat icon - navigate to index.html
+            navIcons[0].addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+            // Tickets icon - navigate to ticket.html
+            navIcons[1].addEventListener('click', () => {
+                window.location.href = 'ticket.html';
+            });
+            // Vote icon - navigate to vote.html
+            navIcons[2].addEventListener('click', () => {
+                window.location.href = 'vote.html';
+            });
+            // Profile icon - already on profile page
+            navIcons[3].addEventListener('click', () => {
+                // Already on profile page, do nothing
+            });
+
+            // Add event listeners to option items
+            document.querySelectorAll('.option-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const option = this.getAttribute('data-option');
+                    selectOption(option);
+                });
+            });
+        });
+
+        // Select an option and display its details
+        function selectOption(option) {
+            currentOption = option;
+            
+            // Update active state in options list
+            document.querySelectorAll('.option-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.option-item[data-option="${option}"]`).classList.add('active');
+            
+            // Update profile detail header
+            document.getElementById('profileDetailName').textContent = getOptionDisplayName(option);
+            
+            // Render option details
+            const container = document.getElementById('profileDetailContainer');
+            
+            switch(option) {
+                case 'edit-profile':
+                    container.innerHTML = renderEditProfile();
+                    break;
+                case 'change-password':
+                    container.innerHTML = renderChangePassword();
+                    break;
+                case 'privacy':
+                    container.innerHTML = renderPrivacySettings();
+                    break;
+                case 'language':
+                    container.innerHTML = renderLanguageSettings();
+                    break;
+                case 'theme':
+                    container.innerHTML = renderThemeSettings();
+                    break;
+                case 'notifications':
+                    container.innerHTML = renderNotificationSettings();
+                    break;
+                case 'services':
+                    container.innerHTML = renderServicesInfo();
+                    break;
+                case 'complaints':
+                    container.innerHTML = renderComplaintsInfo();
+                    break;
+                case 'emergency':
+                    container.innerHTML = renderEmergencyInfo();
+                    break;
+                case 'community':
+                    container.innerHTML = renderCommunityInfo();
+                    break;
+                case 'help':
+                    container.innerHTML = renderHelpInfo();
+                    break;
+                case 'about':
+                    container.innerHTML = renderAboutInfo();
+                    break;
+                case 'logout':
+                    handleLogout();
+                    break;
+                default:
+                    container.innerHTML = `
+                        <div class="no-profile-selected">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                            </svg>
+                            <p>Select an option to view details</p>
+                        </div>
+                    `;
+            }
+        }
+
+        // Get display name for option
+        function getOptionDisplayName(option) {
+            const names = {
+                'edit-profile': 'Edit Profile',
+                'change-password': 'Change Password',
+                'privacy': 'Privacy Settings',
+                'language': 'Language Settings',
+                'theme': 'Theme Settings',
+                'notifications': 'Notification Settings',
+                'services': 'BBMP Services & Departments',
+                'complaints': 'Complaint Process Guide',
+                'emergency': 'Emergency Contacts',
+                'community': 'Community Guidelines',
+                'help': 'Help & Support',
+                'about': 'About App',
+                'logout': 'Logout'
+            };
+            
+            return names[option] || 'Profile Details';
+        }
+
+        // Render edit profile form
+        function renderEditProfile() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Edit Profile Information</h2>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-name">Full Name</label>
+                        <input type="text" class="form-input" id="profile-name" value="${PROFILE_DATA.name}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-email">Email Address</label>
+                        <input type="email" class="form-input" id="profile-email" value="${PROFILE_DATA.email}">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+                        <button class="btn btn-secondary" onclick="selectOption('${currentOption}')">Cancel</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render change password form
+        function renderChangePassword() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Change Password</h2>
+                    <div class="form-group">
+                        <label class="form-label" for="current-password">Current Password</label>
+                        <input type="password" class="form-input" id="current-password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-password">New Password</label>
+                        <input type="password" class="form-input" id="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="confirm-password">Confirm New Password</label>
+                        <input type="password" class="form-input" id="confirm-password">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+                        <button class="btn btn-secondary" onclick="selectOption('${currentOption}')">Cancel</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render privacy settings
+        function renderPrivacySettings() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Privacy Settings</h2>
+                    <div class="info-item">
+                        <div class="info-label">Profile Visibility</div>
+                        <div class="info-value">Public</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Data Sharing</div>
+                        <div class="info-value">Limited to necessary services</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Activity Tracking</div>
+                        <div class="info-value">Enabled for personalized experience</div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="alert('Privacy settings updated!')">Update Settings</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render language settings
+        function renderLanguageSettings() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Language Settings</h2>
+                    <div class="form-group">
+                        <label class="form-label">Select Language</label>
+                        <select class="form-input">
+                            <option value="en" ${PROFILE_DATA.language === 'English' ? 'selected' : ''}>English</option>
+                            <option value="hi" ${PROFILE_DATA.language === 'Hindi' ? 'selected' : ''}>Hindi</option>
+                            <option value="kn" ${PROFILE_DATA.language === 'Kannada' ? 'selected' : ''}>Kannada</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="alert('Language settings updated!')">Save Language</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render theme settings
+        function renderThemeSettings() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Theme Settings</h2>
+                    <div class="form-group">
+                        <label class="form-label">Select Theme</label>
+                        <select class="form-input">
+                            <option value="dark" ${PROFILE_DATA.theme === 'Dark' ? 'selected' : ''}>Dark</option>
+                            <option value="light" ${PROFILE_DATA.theme === 'Light' ? 'selected' : ''}>Light</option>
+                            <option value="auto" ${PROFILE_DATA.theme === 'Auto' ? 'selected' : ''}>Auto (System)</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="alert('Theme settings updated!')">Save Theme</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render notification settings
+        function renderNotificationSettings() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Notification Settings</h2>
+                    <div class="form-group">
+                        <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+                            Push Notifications
+                            <label class="toggle-switch">
+                                <input type="checkbox" ${PROFILE_DATA.notifications ? 'checked' : ''}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+                            Email Notifications
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+                            SMS Notifications
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="alert('Notification settings updated!')">Save Settings</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render services info
+        function renderServicesInfo() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>BBMP Services & Departments</h2>
+                    <div class="knowledge-item">
+                        <div class="knowledge-title">Property Tax Department</div>
+                        <div class="knowledge-description">Handles property tax assessment, collection, and related services.</div>
+                    </div>
+                    <div class="knowledge-item">
+                        <div class="knowledge-title">Health Department</div>
+                        <div class="knowledge-description">Manages public health, sanitation, and disease control programs.</div>
+                    </div>
+                    <div class="knowledge-item">
+                        <div class="knowledge-title">Engineering Department</div>
+                        <div class="knowledge-description">Responsible for road maintenance, infrastructure projects, and public works.</div>
+                    </div>
+                    <div class="knowledge-item">
+                        <div class="knowledge-title">Revenue Department</div>
+                        <div class="knowledge-description">Deals with birth/death certificates, trade licenses, and other civic documents.</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render complaints info
+        function renderComplaintsInfo() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Complaint Process Guide</h2>
+                    <div class="info-item">
+                        <div class="info-label">Step 1: Report Issue</div>
+                        <div class="info-value">Use the app to report civic issues with photos and location details.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Step 2: Ticket Generation</div>
+                        <div class="info-value">A unique ticket ID is generated for tracking your complaint.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Step 3: Department Assignment</div>
+                        <div class="info-value">The complaint is routed to the appropriate department based on the issue type.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Step 4: Resolution Process</div>
+                        <div class="info-value">The assigned department works on resolving the issue within the estimated timeframe.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Step 5: Status Updates</div>
+                        <div class="info-value">You receive regular updates on the complaint status through the app.</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render emergency info
+        function renderEmergencyInfo() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Emergency Contacts</h2>
+                    <div class="info-item">
+                        <div class="info-label">Police Control Room</div>
+                        <div class="info-value">100</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Ambulance / Fire Service</div>
+                        <div class="info-value">101</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">BBMP Control Room</div>
+                        <div class="info-value">080-22221188</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">BBMP Emergency Helpline</div>
+                        <div class="info-value">080-22660000</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Women's Helpline</div>
+                        <div class="info-value">1091</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Child Helpline</div>
+                        <div class="info-value">1098</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render community info
+        function renderCommunityInfo() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Community Guidelines</h2>
+                    <div class="info-item">
+                        <div class="info-label">Respectful Communication</div>
+                        <div class="info-value">Always maintain respectful and constructive communication with other users and officials.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Accurate Information</div>
+                        <div class="info-value">Provide accurate and truthful information when reporting issues or participating in discussions.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Appropriate Content</div>
+                        <div class="info-value">Do not post offensive, inappropriate, or irrelevant content in the community sections.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Privacy Respect</div>
+                        <div class="info-value">Respect the privacy of others and do not share personal information without consent.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Constructive Feedback</div>
+                        <div class="info-value">Provide constructive feedback to help improve services and community experience.</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render help info
+        function renderHelpInfo() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>Help & Support</h2>
+                    <div class="info-item">
+                        <div class="info-label">App Usage Guide</div>
+                        <div class="info-value">Comprehensive guide on how to use all features of the app.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">FAQs</div>
+                        <div class="info-value">Frequently asked questions and their solutions.</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Contact Support</div>
+                        <div class="info-value">Email: support@bbmpapp.com | Phone: 080-22221188</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Feedback</div>
+                        <div class="info-value">Share your feedback to help us improve the app.</div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="alert('Support request submitted!')">Contact Support</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render about info
+        function renderAboutInfo() {
+            return `
+                <div class="profile-detail-section">
+                    <h2>About App</h2>
+                    <div class="info-item">
+                        <div class="info-label">App Version</div>
+                        <div class="info-value">2.1.0</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Last Updated</div>
+                        <div class="info-value">March 15, 2024</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Developed By</div>
+                        <div class="info-value">BBMP Digital Services Team</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Description</div>
+                        <div class="info-value">Official BBMP app for civic issue reporting, service requests, and community engagement.</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Handle logout
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                alert('You have been logged out successfully.');
+                // In a real app, this would redirect to login page
+            }
+        }
+
+        // Save profile changes
+        function saveProfile() {
+            const name = document.getElementById('profile-name').value;
+            const email = document.getElementById('profile-email').value;
+            
+            PROFILE_DATA.name = name;
+            PROFILE_DATA.email = email;
+            
+            // Update the profile info in the middle column
+            document.querySelector('.profile-name').textContent = name;
+            document.querySelector('.profile-email').textContent = email;
+            
+            alert('Profile updated successfully!');
+        }
+
+        // Change password
+        function changePassword() {
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert('Please fill in all password fields.');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('New passwords do not match.');
+                return;
+            }
+            
+            // In a real app, this would make an API call to change the password
+            alert('Password changed successfully!');
+            
+            // Clear the form
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+        }
+    </script>
+</body>
+</html>

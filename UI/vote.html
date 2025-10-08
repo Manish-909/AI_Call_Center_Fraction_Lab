@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+
+        /* Custom Scrollbar */
+        .voting-detail-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .voting-detail-container::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 3px;
+        }
+
+        .voting-detail-container::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+
+        .voting-detail-container::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+
+        /* Left Navigation Bar */
+        .nav-bar {
+            width: 70px;
+            background-color: #111111;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-right: 1px solid #1e1e1e;
+        }
+
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-icon:hover {
+            background-color: #1a1a1a;
+        }
+
+        .nav-icon.active {
+            background-color: #1a1a1a;
+        }
+
+        .nav-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #e0e0e0;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        /* Middle Column - Voting List */
+        .voting-list {
+            width: 380px;
+            background-color: #111111;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1e1e1e;
+        }
+
+        .voting-header {
+            padding: 20px;
+            position: relative;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .voting-header::after {
+            content: '';
+            position: absolute;
+            left: -70px;
+            right: 0;
+            bottom: 0;
+            border-top: 2px solid #1e1e1e;
+        }
+
+        .voting-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .search-bar {
+            padding: 15px 20px;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 13px;
+        }
+
+        .search-input::placeholder {
+            color: #666;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .voting-filters {
+            display: flex;
+            padding: 12px 20px;
+            gap: 8px;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 6px 0;
+            background-color: transparent;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #a0a0a0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+
+        .filter-btn.active {
+            background-color: #1a1a1a;
+            border-color: #666;
+            color: #e0e0e0;
+        }
+
+        .voting-container {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+
+        .voting-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari and Opera */
+        }
+
+        .voting-item {
+            display: flex;
+            padding: 12px 20px;
+            border-bottom: 1px solid #1e1e1e;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+
+        .voting-item:hover {
+            background-color: #1a1a1a;
+        }
+
+        .voting-item.active {
+            background-color: #1a1a1a;
+            outline: 1px solid grey;
+        }
+
+        .voting-details {
+            flex: 1;
+            min-width: 0; /* Allow text truncation */
+        }
+
+        .voting-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .voting-id {
+            font-weight: 600;
+            font-size: 13px;
+            color: #a0a0a0;
+        }
+
+        .voting-status {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+
+        .status-pending {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-completed {
+            background-color: rgba(158, 158, 158, 0.2);
+            color: #9e9e9e;
+        }
+
+        .voting-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .voting-preview {
+            font-size: 12px;
+            color: #a0a0a0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 6px;
+        }
+
+        .voting-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .voting-category {
+            color: #a0a0a0;
+        }
+
+        .voting-participation {
+            color: #2196f3;
+            font-weight: 500;
+        }
+
+        .no-voting-message {
+            padding: 40px 20px;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* Right Column - Voting Detail Pane */
+        .voting-detail-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #121212;
+        }
+
+        .voting-detail-header {
+            padding: 20.2px;
+            position: relative;
+            border-bottom: 2px solid #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+
+        .voting-detail-name {
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .voting-detail-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .no-voting-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            text-align: center;
+        }
+
+        .no-voting-selected svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            fill: #666;
+        }
+
+        .voting-detail-section {
+            margin-bottom: 20px;
+        }
+
+        .voting-detail-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #e0e0e0;
+        }
+
+        .voting-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #a0a0a0;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .voting-description {
+            line-height: 1.5;
+            color: #e0e0e0;
+        }
+
+        .voting-results {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background-color: #1a1a1a;
+            border-radius: 6px;
+        }
+
+        .vote-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .vote-value {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .vote-label {
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+
+        .yes-votes {
+            color: #4caf50;
+        }
+
+        .no-votes {
+            color: #f44336;
+        }
+
+        .abstain-votes {
+            color: #ffc107;
+        }
+
+        .vote-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .vote-btn {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .vote-yes-btn {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .vote-no-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .vote-abstain-btn {
+            background-color: #ffc107;
+            color: #121212;
+        }
+
+        .vote-btn:hover {
+            opacity: 0.9;
+        }
+
+        .voting-timeline {
+            margin-bottom: 20px;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .timeline-date {
+            width: 80px;
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .timeline-content:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #2a2a2a;
+        }
+
+        .timeline-content:after {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4a90e2;
+        }
+
+        .timeline-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .timeline-description {
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+
+        .participants-section {
+            margin-bottom: 20px;
+        }
+
+        .participants-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .participant {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background-color: #1a1a1a;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .participant-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #4a90e2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+        }
+
+        .voting-metadata {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+        
+        .metadata-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .metadata-item svg {
+            width: 14px;
+            height: 14px;
+            fill: #666;
+        }
+        
+        .voting-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
+            color: #e0e0e0;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .action-btn:hover {
+            background-color: #2a2a2a;
+        }
+        
+        .priority-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .priority-high {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .priority-medium {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .priority-low {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .vote-progress {
+            height: 6px;
+            background-color: #2a2a2a;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .vote-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+        
+        .progress-yes {
+            background-color: #4caf50;
+        }
+        
+        .progress-no {
+            background-color: #f44336;
+        }
+        
+        .progress-abstain {
+            background-color: #ffc107;
+        }
+
+        .comments-section {
+            margin-bottom: 24px;
+        }
+
+        .comments-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .comment-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .comment-author {
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .comment-time {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .comment-text {
+            font-size: 13px;
+            color: #e0e0e0;
+            line-height: 1.4;
+        }
+
+        .comment-input-area {
+            display: flex;
+            gap: 12px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 10px 12px;
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 13px;
+            resize: none;
+            height: 60px;
+        }
+
+        .comment-input::placeholder {
+            color: #666;
+        }
+
+        .comment-input:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .post-comment-btn {
+            background-color: #666;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0 16px;
+            font-size: 13px;
+            cursor: pointer;
+            align-self: flex-end;
+            height: 40px;
+        }
+
+        .confidence-meter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+        }
+        
+        .confidence-bar {
+            flex-grow: 1;
+            height: 6px;
+            background-color: #2a2a2a;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f44336, #ff9800, #4caf50);
+        }
+        
+        .chat-created-badge {
+            background-color: rgba(74, 144, 226, 0.2);
+            color: #4a90e2;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.7em;
+            margin-left: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 20px;
+            color: #f44336;
+            background-color: rgba(244, 67, 54, 0.1);
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navIcons = document.querySelectorAll('.nav-icon');
+            // First nav icon (chat) - navigate to index.html
+            navIcons[0].addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+            // Second nav icon (tickets) - navigate to ticket.html
+            navIcons[1].addEventListener('click', () => {
+                window.location.href = 'ticket.html';
+            });
+            // Third nav icon (voting) - active, no navigation
+            navIcons[2].addEventListener('click', () => {
+                // Already on voting page, do nothing
+            });
+            navIcons[3].addEventListener('click',() =>{
+                window.location.href = 'profile.html'
+            });
+        });
+    </script>
+</head>
+<body>
+    <!-- Left Navigation Bar -->
+    <div class="nav-bar">
+        <div class="nav-section">
+            <div class="logo">AI</div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                </svg>
+            </div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                </svg>
+            </div>
+            <div class="nav-icon active">
+                <svg viewBox="0 0 24 24">
+                    <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                </svg>
+            </div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24 0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.82,11.69,4.82,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98 0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Column - Voting List -->
+    <div class="voting-list">
+        <div class="voting-header">
+            <h1>Active Votes</h1>
+        </div>
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="Search by ID or Title" id="searchInput">
+        </div>
+        <div class="voting-filters">
+            <button class="filter-btn active" onclick="handleVotingFilter('all')">All Tickets</button>
+            <button class="filter-btn" onclick="handleVotingFilter('active')">Needs Validation</button>
+            <button class="filter-btn" onclick="handleVotingFilter('validated')">Validated</button>
+        </div>
+        <div class="voting-container" id="votingContainer">
+            <div class="loading">Loading tickets...</div>
+        </div>
+    </div>
+
+    <!-- Right Column - Voting Detail Pane -->
+    <div class="voting-detail-pane">
+        <div class="voting-detail-header">
+            <div class="voting-detail-name" id="votingDetailName">Voting Details</div>
+        </div>
+        <div class="voting-detail-container" id="votingDetailContainer">
+            <div class="no-voting-selected">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19,3H5C3.89,3 3,3.89 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.89 20.1,3 19,3M10,17L6,13L7.41,11.58L10,14.17L16.59,7.58L18,9L10,17Z" />
+                </svg>
+                <p>Select a ticket to view details and vote</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let TICKETS_DATA = [];
+        let currentTicketId = null;
+        let votedTickets = JSON.parse(localStorage.getItem('votedTickets') || '{}');
+        let currentFilter = 'all';
+
+        // Initialize the app and fetch tickets from backend
+        document.addEventListener('DOMContentLoaded', async function() {
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+
+            // Check for URL parameters
+            const params = new URLSearchParams(window.location.search);
+            const ticketId = params.get('ticket_id') || params.get('id');
+            if (ticketId) {
+                // Try to fetch single ticket for faster render
+                try {
+                    showLoading(true);
+                    const res = await fetch(`/ticket/${ticketId}`);
+                    if (res.ok) {
+                        const ticket = await res.json();
+                        TICKETS_DATA = [ticket];
+                        renderVotingList(TICKETS_DATA);
+                        // select after a small delay so DOM is ready
+                        setTimeout(() => selectVoting(ticketId), 100);
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('Failed to fetch single ticket, falling back to full list', err);
+                } finally {
+                    showLoading(false);
+                }
+            }
+
+            await loadTickets();
+        });
+
+        // Load tickets from backend
+        async function loadTickets() {
+            try {
+                showLoading(true);
+                const response = await fetch('/get_tickets');
+                if (!response.ok) throw new Error('Failed to fetch tickets');
+                
+                TICKETS_DATA = await response.json();
+                renderVotingList(TICKETS_DATA);
+                
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+                document.getElementById('votingContainer').innerHTML = 
+                    '<div class="error">Failed to load tickets. Please try again later.</div>';
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Determine voting status based on ticket data
+        function getVotingStatus(ticket) {
+            if (!ticket.validation_required) return 'completed';
+            const totalVotes = (ticket.yesVotes || 0) + (ticket.noVotes || 0) + (ticket.abstainVotes || 0);
+            if (totalVotes >= 10) return 'completed'; // Threshold for completion
+            return 'active';
+        }
+
+        function getVotingStatusText(ticket) {
+            const status = getVotingStatus(ticket);
+            return status === 'active' ? 'Needs Validation' : 'Validated';
+        }
+
+        // Render the voting list with real data
+        function renderVotingList(tickets) {
+            const container = document.getElementById('votingContainer');
+
+            // Filter tickets based on current filter
+            let filteredTickets = tickets;
+            if (currentFilter === 'active') {
+                filteredTickets = tickets.filter(ticket => getVotingStatus(ticket) === 'active');
+            } else if (currentFilter === 'validated') {
+                filteredTickets = tickets.filter(ticket => getVotingStatus(ticket) === 'completed');
+            }
+
+            container.innerHTML = '';
+
+            if (filteredTickets.length === 0) {
+                container.innerHTML = `
+                    <div class="no-voting-message">
+                        No tickets found
+                        ${currentFilter === 'all' ? `
+                            <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                                Tickets created from conversations will appear here for community validation
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            // Append elements with attached listeners so clicks work
+            filteredTickets.forEach(ticket => {
+                const el = createVotingItem(ticket);
+                container.appendChild(el);
+            });
+        }
+
+        function createVotingItem(ticket) {
+            const yes = Number(ticket.yesVotes || 0);
+            const no = Number(ticket.noVotes || 0);
+            const abstain = Number(ticket.abstainVotes || 0);
+            const totalVotes = yes + no + abstain;
+            const approvalRate = totalVotes > 0 ? Math.round((yes / totalVotes) * 100) : 0;
+            const votingStatus = getVotingStatus(ticket);
+            const statusText = getVotingStatusText(ticket);
+
+            const votingElement = document.createElement('div');
+            votingElement.className = `voting-item ${currentTicketId === ticket.id ? 'active' : ''}`;
+            votingElement.setAttribute('data-id', ticket.id);
+
+            const shortDesc = (ticket.description || '').substring(0, 80);
+            const needsEllipsis = (ticket.description || '').length > 80;
+
+            votingElement.innerHTML = `
+                <div class="voting-details">
+                    <div class="voting-header-row">
+                        <div class="voting-id">${escapeHtml(ticket.id)}</div>
+                        <div class="voting-status status-${escapeHtml(votingStatus)}">${escapeHtml(statusText)}</div>
+                    </div>
+                    <div class="voting-title">
+                        ${escapeHtml(ticket.title)}
+                        ${ticket.created_from_chat ? '<span class="chat-created-badge">From Chat</span>' : ''}
+                    </div>
+                    <div class="voting-preview">${escapeHtml(shortDesc)}${needsEllipsis ? '...' : ''}</div>
+                    <div class="vote-progress">
+                        <div class="vote-progress-fill progress-yes" style="width: ${approvalRate}%"></div>
+                    </div>
+                    <div class="voting-footer">
+                        <div class="voting-category">${escapeHtml(ticket.category)} • ${escapeHtml(ticket.priority)} Priority</div>
+                        <div class="voting-participation">${approvalRate}% approval (${totalVotes} votes)</div>
+                    </div>
+                </div>
+            `;
+            votingElement.addEventListener('click', () => {
+                selectVoting(ticket.id);
+            });
+            return votingElement;
+        }
+
+        // Select a ticket and display its details
+        function selectVoting(ticketId) {
+            currentTicketId = ticketId;
+            const ticket = TICKETS_DATA.find(t => t.id === ticketId);
+            
+            if (!ticket) return;
+            
+            // Update active state in voting list
+            document.querySelectorAll('.voting-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const selectedElement = document.querySelector(`.voting-item[data-id="${ticketId}"]`);
+            if (selectedElement) selectedElement.classList.add('active');
+            
+            // Update voting detail header
+            document.getElementById('votingDetailName').textContent = `Ticket: ${ticketId}`;
+            
+            // Render voting details
+            const container = document.getElementById('votingDetailContainer');
+            
+            const yes = Number(ticket.yesVotes || 0);
+            const no = Number(ticket.noVotes || 0);
+            const abstain = Number(ticket.abstainVotes || 0);
+            const totalVotes = yes + no + abstain;
+            const yesPercentage = totalVotes > 0 ? Math.round((yes / totalVotes) * 100) : 0;
+            const noPercentage = totalVotes > 0 ? Math.round((no / totalVotes) * 100) : 0;
+            const abstainPercentage = totalVotes > 0 ? Math.round((abstain / totalVotes) * 100) : 0;
+            const votingStatus = getVotingStatus(ticket);
+            const hasVoted = votedTickets[ticket.id];
+
+            // Generate timeline based on ticket creation
+            const timelineHtml = `
+                <div class="timeline-item">
+                    <div class="timeline-date">${escapeHtml((ticket.dateRaised || '').split(' at ')[0] || 'Unknown')}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Ticket Created</div>
+                        <div class="timeline-description">Issue reported by ${escapeHtml(ticket.reporter || 'Community Member')}</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">${escapeHtml((ticket.lastUpdate || '').split(' at ')[0] || 'Unknown')}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Community Validation Started</div>
+                        <div class="timeline-description">Opened for community voting and feedback</div>
+                    </div>
+                </div>
+            `;
+
+            // Generate comments
+            let commentsHtml = '';
+            (ticket.comments || []).forEach(comment => {
+                const author = escapeHtml((comment && (comment.author || comment.reporter)) || 'Community Member');
+                const time = escapeHtml((comment && (comment.time || comment.created_at)) || '');
+                const text = escapeHtml((comment && (comment.text || comment.message)) || '');
+                commentsHtml += `
+                    <div class="comment-item">
+                        <div class="comment-header">
+                            <div class="comment-author">${author}</div>
+                            <div class="comment-time">${time}</div>
+                        </div>
+                        <div class="comment-text">${text}</div>
+                    </div>
+                `;
+            });
+
+            const description = escapeHtml(ticket.description || '').replace(/\n/g, '<br>');
+
+            container.innerHTML = `
+                <div class="voting-detail-section">
+                    <h2>Ticket Information</h2>
+                    <div class="voting-info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Status</div>
+                            <div class="info-value">
+                                <span class="voting-status status-${escapeHtml(votingStatus)}">${escapeHtml(getVotingStatusText(ticket))}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Priority</div>
+                            <div class="info-value">
+                                <span class="priority-indicator priority-${escapeHtml((ticket.priority || 'Medium').toLowerCase())}">${escapeHtml(ticket.priority || 'Medium')} Priority</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Category</div>
+                            <div class="info-value">${escapeHtml(ticket.category)}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Reporter</div>
+                            <div class="info-value">${escapeHtml(ticket.reporter)}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Date Created</div>
+                            <div class="info-value">${escapeHtml(ticket.dateRaised)}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Assigned Department</div>
+                            <div class="info-value">${escapeHtml(ticket.assignedDepartment)}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="voting-results">
+                    <div class="vote-stat">
+                        <div class="vote-value yes-votes">${yesPercentage}%</div>
+                        <div class="vote-label">Yes Votes (${yes})</div>
+                    </div>
+                    <div class="vote-stat">
+                        <div class="vote-value no-votes">${noPercentage}%</div>
+                        <div class="vote-label">No Votes (${no})</div>
+                    </div>
+                    <div class="vote-stat">
+                        <div class="vote-value abstain-votes">${abstainPercentage}%</div>
+                        <div class="vote-label">Abstain (${abstain})</div>
+                    </div>
+                </div>
+
+                <div class="voting-detail-section">
+                    <div style="background: #1a1a1a; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+                        <div class="confidence-meter">
+                            <span class="info-label">Confidence Score:</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${ticket.confidence || 0}%"></div>
+                            </div>
+                            <span class="info-value">${ticket.confidence || 0}%</span>
+                        </div>
+                        <div style="font-size: 11px; color: #a0a0a0; margin-top: 4px;">
+                            Based on issue description quality, location specificity, and priority level
+                        </div>
+                    </div>
+                </div>
+
+                ${votingStatus === 'active' ? `
+                <div class="vote-actions">
+                    <button class="vote-btn vote-yes-btn" onclick="castVote('${escapeHtml(ticket.id)}', 'yes')" ${hasVoted ? 'disabled' : ''}>
+                        ${hasVoted ? '✓ Voted Yes' : 'Approve Ticket'}
+                    </button>
+                    <button class="vote-btn vote-no-btn" onclick="castVote('${escapeHtml(ticket.id)}', 'no')" ${hasVoted ? 'disabled' : ''}>
+                        ${hasVoted ? '✓ Voted No' : 'Reject Ticket'}
+                    </button>
+                    <button class="vote-btn vote-abstain-btn" onclick="castVote('${escapeHtml(ticket.id)}', 'abstain')" ${hasVoted ? 'disabled' : ''}>
+                        ${hasVoted ? '✓ Abstained' : 'Need More Info'}
+                    </button>
+                </div>
+                ` : ''}
+
+                <div class="voting-detail-section">
+                    <h2>Issue Description</h2>
+                    <div class="voting-description">${description}</div>
+                </div>
+
+                <div class="voting-detail-section">
+                    <h2>Location</h2>
+                    <div class="info-value">${escapeHtml(ticket.location)}</div>
+                </div>
+
+                <div class="voting-metadata">
+                    <div class="metadata-item">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" />
+                        </svg>
+                        <span>Reported by: ${escapeHtml(ticket.reporter)}</span>
+                    </div>
+                    <div class="metadata-item">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z" />
+                        </svg>
+                        <span>Last Updated: ${escapeHtml(ticket.lastUpdate)}</span>
+                    </div>
+                    <div class="metadata-item">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,16.5L6.5,12L7.91,10.59L11,13.67L16.09,8.59L17.5,10L11,16.5Z" />
+                        </svg>
+                        <span>Total Votes: ${totalVotes}</span>
+                    </div>
+                </div>
+
+                ${ticket.created_from_chat ? `
+                <div class="voting-detail-section">
+                    <div style="background: rgba(74, 144, 226, 0.1); padding: 12px; border-radius: 6px; border: 1px solid rgba(74, 144, 226, 0.3);">
+                        <div style="font-size: 12px; color: #4a90e2; margin-bottom: 4px;">
+                            <strong>AI-Assisted Ticket</strong>
+                        </div>
+                        <div style="font-size: 11px; color: #a0a0a0;">
+                            This ticket was created through conversation with the AI assistant and is now undergoing community validation.
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
+
+                <div class="voting-timeline">
+                    <h2>Timeline</h2>
+                    ${timelineHtml}
+                </div>
+
+                <div class="comments-section">
+                    <h2>Community Feedback</h2>
+                    <div class="comments-list">
+                        ${commentsHtml}
+                    </div>
+                    <div class="comment-input-area">
+                        <textarea class="comment-input" placeholder="Add your feedback or additional information..."></textarea>
+                        <button class="post-comment-btn" onclick="postComment('${escapeHtml(ticket.id)}')">Post Feedback</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Handle search functionality
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (searchTerm.trim() === '') {
+                renderVotingList(TICKETS_DATA);
+                return;
+            }
+            
+            const filteredTickets = TICKETS_DATA.filter(ticket => 
+                ticket.id.toLowerCase().includes(searchTerm) || 
+                ticket.title.toLowerCase().includes(searchTerm) ||
+                ticket.description.toLowerCase().includes(searchTerm)
+            );
+            
+            renderVotingList(filteredTickets);
+        }
+
+        // Function to handle voting filter toggle
+        function handleVotingFilter(filterType) {
+            currentFilter = filterType;
+            const allBtn = document.querySelector('.filter-btn:nth-child(1)');
+            const activeBtn = document.querySelector('.filter-btn:nth-child(2)');
+            const validatedBtn = document.querySelector('.filter-btn:nth-child(3)');
+            
+            allBtn.classList.remove('active');
+            activeBtn.classList.remove('active');
+            validatedBtn.classList.remove('active');
+            
+            if (filterType === 'all') {
+                allBtn.classList.add('active');
+                renderVotingList(TICKETS_DATA);
+            } else if (filterType === 'active') {
+                activeBtn.classList.add('active');
+                const filteredTickets = TICKETS_DATA.filter(ticket => getVotingStatus(ticket) === 'active');
+                renderVotingList(filteredTickets);
+            } else if (filterType === 'validated') {
+                validatedBtn.classList.add('active');
+                const filteredTickets = TICKETS_DATA.filter(ticket => getVotingStatus(ticket) === 'completed');
+                renderVotingList(filteredTickets);
+            }
+        }
+
+        // Function to cast a vote
+        async function castVote(ticketId, voteType) {
+            if (votedTickets[ticketId]) {
+                alert('You have already voted on this ticket.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/vote_ticket/${ticketId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ vote: voteType })
+                });
+
+                if (!response.ok) throw new Error('Failed to cast vote');
+
+                const result = await response.json();
+                
+                // Mark as voted in local storage
+                votedTickets[ticketId] = true;
+                localStorage.setItem('votedTickets', JSON.stringify(votedTickets));
+                
+                // Reload tickets to show updated counts
+                await loadTickets();
+                
+                // Update the UI if this ticket is currently selected
+                if (currentTicketId === ticketId) {
+                    selectVoting(ticketId);
+                }
+                
+                alert(`Your ${voteType} vote has been recorded! Thank you for participating.`);
+                
+            } catch (error) {
+                console.error('Error casting vote:', error);
+                alert('Failed to cast vote. Please try again.');
+            }
+        }
+
+        // Function to post a comment
+        function postComment(ticketId) {
+            const ticket = TICKETS_DATA.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            const commentInput = document.querySelector('.comment-input');
+            const commentText = commentInput.value.trim();
+            
+            if (commentText === '') {
+                alert('Please enter a comment before posting.');
+                return;
+            }
+            
+            // In a real implementation, this would send to backend
+            alert('Comment feature will be implemented with backend integration.');
+            
+            // Clear input
+            commentInput.value = '';
+        }
+
+        // Utility functions
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return String(unsafe).replace(/[&<>\"]+/g, function (s) {
+                return ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;'
+                })[s];
+            });
+        }
+
+        function showLoading(show) {
+            // You can implement a loading indicator if needed
+        }
+    </script>
+</body>
+</html>

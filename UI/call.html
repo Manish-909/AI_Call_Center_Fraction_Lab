@@ -1,0 +1,801 @@
+<style>
+    /* Call page styles for embedding as a card within conversation pane */
+    .call-container {
+        /* Card appearance - matches index.html theme */
+        border: 1px solid #2a2a2a;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+        /* Card dimensions - adjust width and height here */
+        width: 70%; /* Full width of message container */
+        max-width: none; /* Remove max-width restriction */
+        height: 280px; /* Card height - adjust as needed */
+
+        /* Layout and positioning */
+        display: flex;
+        flex-direction: column;
+        background-color: #1a1a1a;
+        box-sizing: border-box;
+        padding: 16px;
+        margin: 20px 0; /* Remove auto margin to use full width */
+
+        /* Typography */
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        color: #e0e0e0;
+    }
+
+    .call-main {
+        flex: 1;
+        display: flex;
+        gap: 16px; /* Increased gap */
+        margin-bottom: 20px; /* Increased margin */
+    }
+
+    .call-box {
+        flex: 1;
+        border: 1px solid #3a3a3a;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.2rem; /* Slightly larger font */
+        font-weight: 500;
+        user-select: none;
+        background-color: #2a2a2a;
+        transition: background-color 0.2s, border-color 0.2s;
+        position: relative;
+        min-height: 120px; /* Ensure consistent height */
+        padding: 10px;
+    }
+
+    .call-box.active {
+        border-color: #4a9eff;
+        background-color: rgba(74, 158, 255, 0.1);
+    }
+
+    .call-box.speaking {
+        border-color: #4CAF50;
+        background-color: rgba(76, 175, 80, 0.1);
+        animation: pulse 1.5s infinite;
+    }
+
+    .call-box.listening {
+        border-color: #ff9800;
+        background-color: rgba(255, 152, 0, 0.1);
+        animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+    }
+
+    .call-box::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #666;
+    }
+
+    .call-box.active::before {
+        background-color: #4CAF50;
+        box-shadow: 0 0 8px #4CAF50;
+    }
+
+    .call-box.speaking::before {
+        background-color: #4CAF50;
+        box-shadow: 0 0 8px #4CAF50;
+    }
+
+    .call-box.listening::before {
+        background-color: #ff9800;
+        box-shadow: 0 0 8px #ff9800;
+    }
+
+    .call-box:hover {
+        background-color: #333;
+        border-color: #444;
+    }
+
+    .call-footer {
+        display: flex;
+        justify-content: center;
+        gap: 16px; /* Increased gap */
+    }
+
+    .call-button {
+        background-color: transparent;
+        border: 1px solid #444;
+        border-radius: 8px; /* Slightly larger radius */
+        color: #e0e0e0;
+        padding: 10px 20px; /* Increased padding */
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        user-select: none;
+        font-weight: 500;
+        min-width: 100px; /* Consistent button width */
+    }
+
+    .call-button:hover {
+        background-color: #2a2a2a;
+        border-color: #666;
+        transform: translateY(-1px);
+    }
+
+    .call-button:active {
+        background-color: #333;
+        transform: translateY(0);
+    }
+
+    .call-button.primary {
+        background-color: #4a9eff;
+        border-color: #4a9eff;
+        color: white;
+    }
+
+    .call-button.primary:hover {
+        background-color: #3a8eef;
+        border-color: #3a8eef;
+    }
+
+    .call-button.danger {
+        background-color: #ff4757;
+        border-color: #ff4757;
+        color: white;
+    }
+
+    .call-button.danger:hover {
+        background-color: #ff3747;
+        border-color: #ff3747;
+    }
+
+    .call-button.success {
+        background-color: #4CAF50;
+        border-color: #4CAF50;
+        color: white;
+    }
+
+    .call-button.success:hover {
+        background-color: #45a049;
+        border-color: #45a049;
+    }
+
+    .call-status {
+        text-align: center;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+        color: #a0a0a0;
+    }
+
+    .call-timer {
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        color: #4a9eff;
+    }
+
+    .volume-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        margin-top: 8px;
+    }
+
+    .volume-bar {
+        width: 3px;
+        height: 8px;
+        background-color: #666;
+        border-radius: 2px;
+        transition: all 0.1s;
+    }
+
+    .volume-bar.active {
+        background-color: #4CAF50;
+    }
+
+    .connection-status {
+        font-size: 0.8rem;
+        color: #666;
+        margin-top: 5px;
+    }
+
+    .connection-status.connected {
+        color: #4CAF50;
+    }
+
+    .connection-status.disconnected {
+        color: #ff4757;
+    }
+</style>
+
+<div class="call-container">
+    <div class="call-status">
+        <span class="call-timer" id="callTimer">00:00</span> • <span id="callStatus">Ready to start voice call</span>
+        <div class="connection-status" id="connectionStatus">Disconnected</div>
+    </div>
+    <div class="call-main">
+        <div class="call-box" id="userBox">
+            You
+            <div class="volume-indicator" id="userVolume">
+                <div class="volume-bar"></div>
+                <div class="volume-bar"></div>
+                <div class="volume-bar"></div>
+                <div class="volume-bar"></div>
+                <div class="volume-bar"></div>
+            </div>
+        </div>
+        <div class="call-box" id="aiBox">
+            AI Agent
+            <div class="volume-indicator" id="aiVolume">
+                <div class="volume-bar"></div>
+                <div class="volume-bar"></div>
+                <div class="volume-bar"></div>
+                <div class="volume-bar"></div>
+                <div class="volume-bar"></div>
+            </div>
+        </div>
+    </div>
+    <div class="call-footer">
+        <button class="call-button" id="muteBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 6px;">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+            Mute
+        </button>
+        <button class="call-button danger" id="endCallBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 6px;">
+                <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0-.28-.11-.53-.29-.71l-2.48-2.48c-.18-.18-.43-.29-.71-.29-.27 0-.52.11-.7.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+            </svg>
+            End Call
+        </button>
+        <button class="call-button primary" id="startVoiceBtn">Start Voice Call</button>
+    </div>
+</div>
+
+<div style="padding:8px 16px; color:#a0a0a0; font-size:13px;">
+    <div id="voiceStatus">Voice: inactive</div>
+    <div id="transcript" style="margin-top:8px; color:#e0e0e0;
+        background:#111; padding:8px; border-radius:6px; min-height:40px; max-height: 120px; overflow-y: auto;">
+        Transcript will appear here
+    </div>
+</div>
+
+<script>
+    // API configuration
+    const API_BASE_URL = 'http://localhost:8000';
+    
+    // Voice call state
+    let callStartTime = Date.now();
+    let callTimerInterval;
+    let isCallActive = false;
+    let isMuted = false;
+    let recognition = null;
+    let recognizing = false;
+    let audioContext = null;
+    let analyser = null;
+    let mediaStream = null;
+    let websocket = null;
+    let currentChatId = null;
+
+    // DOM Elements
+    const callTimer = document.getElementById('callTimer');
+    const callStatus = document.getElementById('callStatus');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const transcriptEl = document.getElementById('transcript');
+    const userBox = document.getElementById('userBox');
+    const aiBox = document.getElementById('aiBox');
+    const userVolume = document.getElementById('userVolume');
+    const aiVolume = document.getElementById('aiVolume');
+    const startVoiceBtn = document.getElementById('startVoiceBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const endCallBtn = document.getElementById('endCallBtn');
+    const connectionStatus = document.getElementById('connectionStatus');
+
+    // Initialize volume indicators
+    function initializeVolumeIndicators() {
+        [userVolume, aiVolume].forEach(container => {
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'volume-bar';
+                container.appendChild(bar);
+            }
+        });
+    }
+
+    // Get active chat ID
+    function getActiveChatId() {
+        try {
+            // Try to get from parent window (when embedded in index.html)
+            if (window.parent && window.parent.currentChatId) {
+                return window.parent.currentChatId;
+            }
+            // Try to get from localStorage
+            const stored = localStorage.getItem('currentChatId');
+            if (stored) return stored;
+            // Try to get from global variable
+            if (window.currentChatId) return window.currentChatId;
+        } catch (e) {
+            console.warn('Error getting chat ID:', e);
+        }
+        return null;
+    }
+
+    // WebSocket connection
+    async function connectWebSocket() {
+        currentChatId = getActiveChatId();
+        if (!currentChatId) {
+            throw new Error('No active chat selected');
+        }
+
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${wsProtocol}//${window.location.host}/ws/voice_call/${currentChatId}`;
+        
+        websocket = new WebSocket(wsUrl);
+        
+        websocket.onopen = () => {
+            console.log('WebSocket connected');
+            connectionStatus.textContent = 'Connected';
+            connectionStatus.className = 'connection-status connected';
+        };
+        
+        websocket.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                if (data.type === 'response') {
+                    handleAIResponse(data.message);
+                }
+            } catch (e) {
+                console.error('Error parsing WebSocket message:', e);
+            }
+        };
+        
+        websocket.onclose = () => {
+            console.log('WebSocket disconnected');
+            connectionStatus.textContent = 'Disconnected';
+            connectionStatus.className = 'connection-status disconnected';
+            if (isCallActive) {
+                // Try to reconnect after 2 seconds
+                setTimeout(() => {
+                    if (isCallActive) {
+                        connectWebSocket();
+                    }
+                }, 2000);
+            }
+        };
+        
+        websocket.onerror = (error) => {
+            console.error('WebSocket error:', error);
+            connectionStatus.textContent = 'Connection Error';
+            connectionStatus.className = 'connection-status disconnected';
+        };
+    }
+
+    // Send message via WebSocket
+    function sendWebSocketMessage(type, message) {
+        if (websocket && websocket.readyState === WebSocket.OPEN) {
+            websocket.send(JSON.stringify({
+                type: type,
+                message: message,
+                timestamp: new Date().toISOString()
+            }));
+        } else {
+            console.warn('WebSocket not connected');
+        }
+    }
+
+    // Call timer functionality
+    function updateCallTimer() {
+        const elapsed = Math.floor((Date.now() - callStartTime) / 1000);
+        const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+        const seconds = (elapsed % 60).toString().padStart(2, '0');
+        callTimer.textContent = `${minutes}:${seconds}`;
+    }
+
+    function startCallTimer() {
+        callStartTime = Date.now();
+        callTimerInterval = setInterval(updateCallTimer, 1000);
+    }
+
+    function stopCallTimer() {
+        clearInterval(callTimerInterval);
+    }
+
+    // Volume visualization
+    function updateVolumeIndicator(volumeBars, volume) {
+        const bars = volumeBars.querySelectorAll('.volume-bar');
+        const activeBars = Math.min(Math.floor(volume * bars.length), bars.length);
+        
+        bars.forEach((bar, index) => {
+            if (index < activeBars) {
+                bar.classList.add('active');
+            } else {
+                bar.classList.remove('active');
+            }
+        });
+    }
+
+    function setupAudioAnalysis(stream) {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+            
+            const source = audioContext.createMediaStreamSource(stream);
+            source.connect(analyser);
+            
+            const dataArray = new Uint8Array(analyser.frequencyBinCount);
+            
+            function analyzeVolume() {
+                if (!isCallActive) return;
+                
+                analyser.getByteFrequencyData(dataArray);
+                let sum = 0;
+                for (let i = 0; i < dataArray.length; i++) {
+                    sum += dataArray[i];
+                }
+                const average = sum / dataArray.length;
+                const normalizedVolume = Math.min(average / 128, 1);
+                
+                updateVolumeIndicator(userVolume, normalizedVolume);
+                requestAnimationFrame(analyzeVolume);
+            }
+            
+            analyzeVolume();
+        }
+    }
+
+    // Speech recognition
+    function supportsSpeechRecognition() {
+        return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    }
+
+    function supportsSpeechSynthesis() {
+        return 'speechSynthesis' in window;
+    }
+
+    function startSpeechRecognition() {
+        if (!supportsSpeechRecognition()) {
+            voiceStatus.textContent = 'SpeechRecognition not supported in this browser.';
+            return;
+        }
+
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SR();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+
+        recognition.onstart = () => {
+            recognizing = true;
+            userBox.classList.add('listening');
+            voiceStatus.textContent = 'Listening... Speak now';
+            callStatus.textContent = 'AI is listening';
+        };
+
+        recognition.onresult = (event) => {
+            let finalTranscript = '';
+            let interimTranscript = '';
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript;
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+
+            if (interimTranscript) {
+                updateTranscript('user', interimTranscript, true);
+            }
+
+            if (finalTranscript) {
+                updateTranscript('user', finalTranscript, false);
+                // Send to AI via WebSocket
+                sendWebSocketMessage('text', finalTranscript);
+            }
+        };
+
+        recognition.onerror = (event) => {
+            console.error('Speech recognition error:', event.error);
+            if (event.error === 'not-allowed') {
+                voiceStatus.textContent = 'Microphone access denied. Please allow microphone permissions.';
+            }
+        };
+
+        recognition.onend = () => {
+            recognizing = false;
+            userBox.classList.remove('listening');
+            if (isCallActive) {
+                // Restart recognition if call is still active
+                setTimeout(() => {
+                    if (isCallActive && !recognizing) {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            console.warn('Failed to restart recognition:', e);
+                        }
+                    }
+                }, 100);
+            }
+        };
+
+        try {
+            recognition.start();
+        } catch (e) {
+            console.error('Failed to start speech recognition:', e);
+        }
+    }
+
+    function stopSpeechRecognition() {
+        if (recognition) {
+            try {
+                recognition.stop();
+            } catch (e) {
+                console.warn('Error stopping recognition:', e);
+            }
+            recognition = null;
+        }
+        recognizing = false;
+        userBox.classList.remove('listening');
+    }
+
+    // Handle AI response
+    function handleAIResponse(responseText) {
+        updateTranscript('ai', responseText, false);
+        speakText(responseText);
+    }
+
+    // Text-to-Speech
+    function speakText(text) {
+        if (!supportsSpeechSynthesis() || isMuted) return;
+
+        return new Promise((resolve) => {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+
+            utterance.onstart = () => {
+                aiBox.classList.add('speaking');
+                updateVolumeIndicator(aiVolume, 0.7);
+                callStatus.textContent = 'AI is speaking';
+            };
+
+            utterance.onend = () => {
+                aiBox.classList.remove('speaking');
+                updateVolumeIndicator(aiVolume, 0);
+                callStatus.textContent = 'Call connected - Ready for your response';
+                resolve();
+            };
+
+            utterance.onerror = (event) => {
+                console.error('Speech synthesis error:', event);
+                aiBox.classList.remove('speaking');
+                updateVolumeIndicator(aiVolume, 0);
+                resolve();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        });
+    }
+
+    // Transcript management
+    function updateTranscript(speaker, text, isInterim) {
+        let lastEntry = transcriptEl.lastChild;
+        
+        if (isInterim) {
+            if (lastEntry && lastEntry.classList.contains('interim')) {
+                lastEntry.textContent = (speaker === 'user' ? 'You: ' : 'AI: ') + text;
+            } else {
+                const entry = document.createElement('div');
+                entry.className = 'interim';
+                entry.style.opacity = '0.7';
+                entry.style.fontStyle = 'italic';
+                entry.textContent = (speaker === 'user' ? 'You: ' : 'AI: ') + text;
+                transcriptEl.appendChild(entry);
+            }
+        } else {
+            // Remove any interim entry
+            if (lastEntry && lastEntry.classList.contains('interim')) {
+                lastEntry.remove();
+            }
+            
+            const entry = document.createElement('div');
+            entry.style.padding = '4px 0';
+            entry.style.borderBottom = '1px solid #2a2a2a';
+            entry.textContent = (speaker === 'user' ? 'You: ' : 'AI: ') + text;
+            transcriptEl.appendChild(entry);
+            
+            // Keep only last 10 messages
+            while (transcriptEl.children.length > 10) {
+                transcriptEl.removeChild(transcriptEl.firstChild);
+            }
+            
+            transcriptEl.scrollTop = transcriptEl.scrollHeight;
+        }
+    }
+
+    // Call control functions
+    async function startVoiceCall() {
+        currentChatId = getActiveChatId();
+        if (!currentChatId) {
+            alert('Please select a chat first from the conversation list');
+            return;
+        }
+
+        try {
+            // Request microphone permission
+            mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                } 
+            });
+
+            // Connect to WebSocket
+            await connectWebSocket();
+
+            // Initialize call
+            isCallActive = true;
+            startCallTimer();
+            startVoiceBtn.textContent = 'Stop Call';
+            startVoiceBtn.classList.remove('primary');
+            startVoiceBtn.classList.add('success');
+            endCallBtn.disabled = false;
+            muteBtn.disabled = false;
+
+            userBox.classList.add('active');
+            aiBox.classList.add('active');
+            callStatus.textContent = 'Call connected - Start speaking';
+            voiceStatus.textContent = 'Voice call active';
+
+            // Setup audio analysis for volume visualization
+            setupAudioAnalysis(mediaStream);
+
+            // Start speech recognition
+            startSpeechRecognition();
+
+            // Send welcome message after a short delay
+            setTimeout(() => {
+                const welcomeMsg = "Hello! I'm your BBMP assistant. How can I help you with civic issues in Bangalore today?";
+                updateTranscript('ai', welcomeMsg, false);
+                speakText(welcomeMsg);
+            }, 1000);
+
+        } catch (error) {
+            console.error('Error starting voice call:', error);
+            if (error.name === 'NotAllowedError') {
+                alert('Microphone access is required for voice calls. Please allow microphone permissions and try again.');
+            } else {
+                alert('Failed to start voice call: ' + error.message);
+            }
+            stopVoiceCall();
+        }
+    }
+
+    function stopVoiceCall() {
+        isCallActive = false;
+        
+        // Stop speech recognition
+        stopSpeechRecognition();
+        
+        // Stop call timer
+        stopCallTimer();
+        
+        // Close WebSocket
+        if (websocket) {
+            websocket.close();
+            websocket = null;
+        }
+        
+        // Stop audio analysis
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+        
+        if (audioContext) {
+            audioContext.close();
+            audioContext = null;
+        }
+        
+        // Reset UI
+        startVoiceBtn.textContent = 'Start Voice Call';
+        startVoiceBtn.classList.remove('success');
+        startVoiceBtn.classList.add('primary');
+        endCallBtn.disabled = true;
+        muteBtn.disabled = true;
+        
+        userBox.classList.remove('active', 'listening');
+        aiBox.classList.remove('active', 'speaking');
+        
+        updateVolumeIndicator(userVolume, 0);
+        updateVolumeIndicator(aiVolume, 0);
+        
+        callStatus.textContent = 'Call ended';
+        voiceStatus.textContent = 'Voice: inactive';
+        connectionStatus.textContent = 'Disconnected';
+        connectionStatus.className = 'connection-status disconnected';
+        callTimer.style.color = '#ff4757';
+        
+        // Stop any ongoing speech
+        window.speechSynthesis.cancel();
+        
+        // Clear transcript
+        transcriptEl.innerHTML = 'Call ended. Start a new call to continue.';
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        muteBtn.classList.toggle('active');
+        muteBtn.innerHTML = isMuted ? 
+            `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 6px;">
+                <path d="M3.63 3.63a.996.996 0 0 0 0 1.41L7.29 9H6c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h3.29l2.71 2.71c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L5.05 3.63c-.39-.39-1.02-.39-1.41 0zm14.29 11.29c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l2.78-2.78c.19-.19.29-.44.29-.71s-.11-.52-.29-.71l-2.78-2.78a.996.996 0 1 0-1.41 1.41L19.17 12l-1.25 1.25zm-9.04-9.04c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0L12 5.17l1.25-1.25c.39-.39 1.02-.39 1.41 0 .39.39.39 1.02 0 1.41L13.41 6.5l1.25 1.25c.39.39.39 1.02 0 1.41-.39.39-1.02.39-1.41 0L12 7.91l-1.25 1.25c-.39.39-1.02.39-1.41 0a.996.996 0 0 1 0-1.41l1.25-1.25-1.25-1.25c-.39-.39-.39-1.02 0-1.41.39-.39 1.02-.39 1.41 0z"/>
+            </svg>Unmute` :
+            `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 6px;">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>Mute`;
+        
+        callStatus.textContent = isMuted ? 'Microphone muted' : 'Call connected';
+        
+        // Stop TTS if muted
+        if (isMuted) {
+            window.speechSynthesis.cancel();
+            aiBox.classList.remove('speaking');
+            updateVolumeIndicator(aiVolume, 0);
+        }
+    }
+
+    // Event listeners
+    startVoiceBtn.addEventListener('click', () => {
+        if (!isCallActive) {
+            startVoiceCall();
+        } else {
+            stopVoiceCall();
+        }
+    });
+
+    endCallBtn.addEventListener('click', stopVoiceCall);
+
+    muteBtn.addEventListener('click', toggleMute);
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        initializeVolumeIndicators();
+        updateVolumeIndicator(userVolume, 0);
+        updateVolumeIndicator(aiVolume, 0);
+        
+        // Initialize button states
+        endCallBtn.disabled = true;
+        muteBtn.disabled = true;
+    });
+
+    // Clean up on page unload
+    window.addEventListener('beforeunload', stopVoiceCall);
+
+    // Handle page visibility changes
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && isCallActive) {
+            // Optionally pause call when tab is not visible
+            // stopVoiceCall();
+        }
+    });
+
+    // Export functions for external access
+    window.voiceCall = {
+        start: startVoiceCall,
+        stop: stopVoiceCall,
+        toggleMute: toggleMute
+    };
+</script>

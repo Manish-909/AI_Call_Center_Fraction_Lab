@@ -1,0 +1,987 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+
+        /* Custom Scrollbar - Only for conversation pane */
+        .messages-container::-webkit-scrollbar,
+        .ticket-detail-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages-container::-webkit-scrollbar-track,
+        .ticket-detail-container::-webkit-scrollbar-track {
+            background: #111111;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb,
+        .ticket-detail-container::-webkit-scrollbar-thumb {
+            background: #2a2a2a;
+            border-radius: 3px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb:hover,
+        .ticket-detail-container::-webkit-scrollbar-thumb:hover {
+            background: #333;
+        }
+
+        /* Left Navigation Bar */
+        .nav-bar {
+            width: 70px;
+            background-color: #111111;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-right: 1px solid #1e1e1e;
+        }
+
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-icon:hover {
+            background-color: #1a1a1a;
+        }
+
+        .nav-icon.active {
+            background-color: #1a1a1a;
+        }
+
+        .nav-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #e0e0e0;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        /* Middle Column - Tickets List */
+        .tickets-list {
+            width: 380px;
+            background-color: #111111;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1e1e1e;
+        }
+
+        .tickets-header {
+            padding: 20px;
+            position: relative;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .tickets-header::after {
+            content: '';
+            position: absolute;
+            left: -70px;
+            right: 0;
+            bottom: 0;
+            border-top: 2px solid #1e1e1e;
+        }
+
+        .tickets-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .search-bar {
+            padding: 15px 20px;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 13px;
+        }
+
+        .search-input::placeholder {
+            color: #666;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .ticket-filters {
+            display: flex;
+            padding: 12px 20px;
+            gap: 8px;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 6px 0;
+            background-color: transparent;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #a0a0a0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+
+        .filter-btn.active {
+            background-color: #1a1a1a;
+            border-color: #666;
+            color: #e0e0e0;
+        }
+
+        .tickets-container {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+
+        .tickets-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari and Opera */
+        }
+
+        .ticket-item {
+            display: flex;
+            padding: 12px 20px;
+            border-bottom: 1px solid #1e1e1e;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+
+        .ticket-item:hover {
+            background-color: #1a1a1a;
+        }
+
+        .ticket-item.active {
+            background-color: #1a1a1a;
+            outline: 1px solid grey;
+        }
+
+        .ticket-details {
+            flex: 1;
+            min-width: 0; /* Allow text truncation */
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .ticket-id {
+            font-weight: 600;
+            font-size: 13px;
+            color: #a0a0a0;
+        }
+
+        .ticket-status {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-approved {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+
+        .status-in-progress {
+            background-color: rgba(33, 150, 243, 0.2);
+            color: #2196f3;
+        }
+
+        .status-completed {
+            background-color: rgba(158, 158, 158, 0.2);
+            color: #9e9e9e;
+        }
+
+        .ticket-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ticket-preview {
+            font-size: 12px;
+            color: #a0a0a0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 6px;
+        }
+
+        .ticket-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .ticket-votes {
+            color: #4caf50;
+            font-weight: 500;
+        }
+
+        .no-tickets-message {
+            padding: 40px 20px;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* Right Column - Ticket Detail Pane */
+        .ticket-detail-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #121212;
+        }
+
+        .ticket-detail-header {
+            padding: 20.2px;
+            position: relative;
+            border-bottom: 2px solid #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ticket-detail-name {
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .ticket-detail-container {
+            flex: 1;
+            padding: 20px 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .no-ticket-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            text-align: center;
+        }
+
+        .no-ticket-selected svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            fill: #666;
+        }
+
+        .ticket-detail-section {
+            margin-bottom: 24px;
+        }
+
+        .ticket-detail-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #e0e0e0;
+        }
+
+        .ticket-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .info-item {
+            margin-bottom: 12px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #a0a0a0;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .ticket-description {
+            line-height: 1.5;
+            color: #e0e0e0;
+        }
+
+        .validation-section {
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .validation-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .validation-stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .confidence-score {
+            color: #4caf50;
+        }
+
+        .vote-count {
+            color: #2196f3;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+
+        .validation-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .vote-btn {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .vote-up-btn {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .vote-down-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .vote-btn:hover {
+            opacity: 0.9;
+        }
+
+        .documents-section {
+            margin-bottom: 24px;
+        }
+
+        .document-thumbnails {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .document-thumbnail {
+            width: 80px;
+            height: 80px;
+            background-color: #1a1a1a;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 1px solid #2a2a2a;
+        }
+
+        .document-thumbnail svg {
+            width: 32px;
+            height: 32px;
+            fill: #666;
+        }
+
+        .comments-section {
+            margin-bottom: 24px;
+        }
+
+        .comments-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .comment-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .comment-author {
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .comment-time {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .comment-text {
+            font-size: 13px;
+            color: #e0e0e0;
+            line-height: 1.4;
+        }
+
+        .comment-input-area {
+            display: flex;
+            gap: 12px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 10px 12px;
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 13px;
+            resize: none;
+            height: 60px;
+        }
+
+        .comment-input::placeholder {
+            color: #666;
+        }
+
+        .comment-input:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .post-comment-btn {
+            background-color: #666;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0 16px;
+            font-size: 13px;
+            cursor: pointer;
+            align-self: flex-end;
+            height: 40px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #2a2a2a;
+            border-radius: 3px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .progress-pending {
+            background-color: #ffc107;
+            width: 25%;
+        }
+
+        .progress-approved {
+            background-color: #4caf50;
+            width: 50%;
+        }
+
+        .progress-in-progress {
+            background-color: #2196f3;
+            width: 75%;
+        }
+
+        .progress-completed {
+            background-color: #9e9e9e;
+            width: 100%;
+        }
+
+        .voting-summary {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .voting-label {
+            color: #a0a0a0;
+        }
+
+        .voting-value {
+            color: #4caf50;
+            font-weight: 500;
+        }
+        </style>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navIcons = document.querySelectorAll('.nav-icon');
+            // First nav icon (chat) - navigate to index.html
+            navIcons[0].addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+            // Second nav icon (tickets) - active, no navigation
+            navIcons[1].addEventListener('click', () => {
+                // Already on tickets page, do nothing
+            });
+            // Third nav icon (voting) - navigate to vote.html
+            navIcons[2].addEventListener('click', () => {
+                window.location.href = 'vote.html';
+            });
+            navIcons[3].addEventListener('click',() =>{
+                window.location.href = 'profile.html'
+            });
+        });
+        </script>
+    </head>
+    <body>
+    <!-- Left Navigation Bar -->
+    <div class="nav-bar">
+        <div class="nav-section">
+            <div class="logo">AI</div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                </svg>
+            </div>
+            <div class="nav-icon active">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                </svg>
+            </div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                </svg>
+            </div>
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24 0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.82,11.69,4.82,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98 0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Column - Tickets List -->
+    <div class="tickets-list">
+        <div class="tickets-header">
+            <h1>Tickets Raised</h1>
+        </div>
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="Search by ID or Title" id="searchInput">
+        </div>
+        <div class="ticket-filters">
+            <button class="filter-btn active" onclick="handleTicketFilter('my-tickets')">My Tickets</button>
+            <button class="filter-btn" onclick="handleTicketFilter('community-feed')">Community Feed</button>
+        </div>
+        <div class="tickets-container" id="ticketsContainer">
+            <!-- Ticket items will be dynamically populated here -->
+        </div>
+    </div>
+
+    <!-- Right Column - Ticket Detail Pane -->
+    <div class="ticket-detail-pane">
+        <div class="ticket-detail-header">
+            <div class="ticket-detail-name" id="ticketDetailName">Ticket Details</div>
+        </div>
+        <div class="ticket-detail-container" id="ticketDetailContainer">
+            <div class="no-ticket-selected">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                </svg>
+                <p>Select a ticket to view details</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample ticket data
+        const TICKETS_DATA = [
+            {
+                id: "TKT-2025-487",
+                title: "Pothole Repair on Main St",
+                description: "Large pothole near the intersection of Main St and 5th Ave causing traffic issues and vehicle damage. The pothole is approximately 2 feet wide and 6 inches deep. Multiple vehicles have been damaged in the past week.",
+                status: "pending",
+                statusText: "Pending Review",
+                category: "Road Repair",
+                location: "123 Main Street, Ward 5",
+                dateRaised: "Dec 1, 2023 at 2:30 PM",
+                lastUpdate: "Dec 5, 2023 at 10:15 AM",
+                votes: 85,
+                confidence: 92,
+                documents: 3,
+                priority: "High",
+                impact: "High",
+                assignedDepartment: "Road Maintenance",
+                resolutionETA: "2 weeks",
+                reporter: "John Doe",
+                comments: [
+                    {
+                        author: "John Doe",
+                        time: "2 hours ago",
+                        text: "This pothole has been here for weeks. I saw a car damage its tire just yesterday."
+                    },
+                    {
+                        author: "Jane Smith",
+                        time: "1 day ago",
+                        text: "I've reported this issue multiple times. Hope it gets fixed soon."
+                    }
+                ]
+            },   
+           
+        ];
+
+        let currentTicketId = null;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTicketList(TICKETS_DATA);
+            
+            // Add event listener for search
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+        });
+
+        // Render the ticket list
+        function renderTicketList(ticketList) {
+            const container = document.getElementById('ticketsContainer');
+            container.innerHTML = '';
+
+            if (ticketList.length === 0) {
+                container.innerHTML = `
+                    <div class="no-tickets-message">
+                        No tickets found
+                    </div>
+                `;
+                return;
+            }
+
+            // Keep only the first ticket
+            const singleTicket = ticketList.slice(0, 1);
+
+            singleTicket.forEach(ticket => {
+                const ticketElement = document.createElement('div');
+                ticketElement.className = 'ticket-item';
+                ticketElement.dataset.id = ticket.id;
+                ticketElement.innerHTML = `
+                    <div class="ticket-details">
+                        <div class="ticket-header">
+                            <div class="ticket-id">${ticket.id}</div>
+                            <div class="ticket-status status-${ticket.status}">${ticket.statusText}</div>
+                        </div>
+                        <div class="ticket-title">${ticket.title}</div>
+                        <div class="ticket-preview">${ticket.description.substring(0, 60)}...</div>
+                        <div class="ticket-footer">
+                            <div class="ticket-category">${ticket.category}</div>
+                            <div class="ticket-votes">${ticket.votes}% Valid</div>
+                        </div>
+                    </div>
+                `;
+                ticketElement.addEventListener('click', () => {
+                    selectTicket(ticket.id);
+                });
+                container.appendChild(ticketElement);
+            });
+        }
+
+        // Select a ticket and display its details
+        function selectTicket(ticketId) {
+            currentTicketId = ticketId;
+            const ticket = TICKETS_DATA.find(t => t.id === ticketId);
+            
+            if (!ticket) return;
+            
+            // Update active state in ticket list
+            document.querySelectorAll('.ticket-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.ticket-item[data-id="${ticket.id}"]`).classList.add('active');
+            
+            // Update ticket detail header
+            document.getElementById('ticketDetailName').textContent = `Ticket: ${ticket.id}`;
+            
+            // Render ticket details
+            const container = document.getElementById('ticketDetailContainer');
+            
+            // Generate documents thumbnails HTML
+            let documentsHtml = '';
+            for (let i = 0; i < ticket.documents; i++) {
+                documentsHtml += `
+                    <div class="document-thumbnail">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                        </svg>
+                    </div>
+                `;
+            }
+            
+            // Generate comments HTML
+            let commentsHtml = '';
+            ticket.comments.forEach(comment => {
+                commentsHtml += `
+                    <div class="comment-item">
+                        <div class="comment-header">
+                            <div class="comment-author">${comment.author}</div>
+                            <div class="comment-time">${comment.time}</div>
+                        </div>
+                        <div class="comment-text">${comment.text}</div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = `
+                <div class="ticket-detail-section">
+                    <h2>Ticket Information</h2>
+                    <div class="ticket-info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Status</div>
+                            <div class="info-value">
+                                <span class="ticket-status status-${ticket.status}">${ticket.statusText}</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill progress-${ticket.status}"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Category</div>
+                            <div class="info-value">${ticket.category}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Date Raised</div>
+                            <div class="info-value">${ticket.dateRaised}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Last Update</div>
+                            <div class="info-value">${ticket.lastUpdate}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Priority</div>
+                            <div class="info-value">${ticket.priority}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Impact</div>
+                            <div class="info-value">${ticket.impact}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Assigned Department</div>
+                            <div class="info-value">${ticket.assignedDepartment}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Resolution ETA</div>
+                            <div class="info-value">${ticket.resolutionETA}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Reporter</div>
+                            <div class="info-value">${ticket.reporter}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ticket-detail-section">
+                    <div class="voting-summary">
+                        <span class="voting-label">Overall Votes:</span> <span class="voting-value">${ticket.votes}</span> | <span class="voting-label">Confidence Score:</span> <span class="voting-value">${ticket.confidence}%</span>
+                    </div>
+                </div>
+
+                <div class="ticket-detail-section">
+                    <h2>Description</h2>
+                    <div class="ticket-description">${ticket.description}</div>
+                </div>
+
+                <div class="ticket-detail-section">
+                    <h2>Location</h2>
+                    <div class="info-value">${ticket.location}</div>
+                </div>
+
+                <div class="documents-section">
+                    <h2>Uploaded Documents</h2>
+                    <div class="document-thumbnails">
+                        ${documentsHtml}
+                    </div>
+                </div>
+
+                <div class="comments-section">
+                    <h2>Comments</h2>
+                    <div class="comments-list">
+                        ${commentsHtml}
+                    </div>
+                    <div class="comment-input-area">
+                        <textarea class="comment-input" placeholder="Add your comment..."></textarea>
+                        <button class="post-comment-btn" onclick="postComment('${ticket.id}')">Post</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Handle search functionality
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (searchTerm.trim() === '') {
+                renderTicketList(TICKETS_DATA);
+                return;
+            }
+            
+            const filteredTickets = TICKETS_DATA.filter(ticket => 
+                ticket.id.toLowerCase().includes(searchTerm) || 
+                ticket.title.toLowerCase().includes(searchTerm) ||
+                ticket.description.toLowerCase().includes(searchTerm)
+            );
+            
+            renderTicketList(filteredTickets);
+        }
+
+        // Function to handle ticket filter toggle
+        function handleTicketFilter(filterType) {
+            const myTicketsBtn = document.querySelector('.filter-btn:nth-child(1)');
+            const communityFeedBtn = document.querySelector('.filter-btn:nth-child(2)');
+            
+            if (filterType === 'my-tickets') {
+                myTicketsBtn.classList.add('active');
+                communityFeedBtn.classList.remove('active');
+                renderTicketList(TICKETS_DATA);
+            } else if (filterType === 'community-feed') {
+                myTicketsBtn.classList.remove('active');
+                communityFeedBtn.classList.add('active');
+                // In a real implementation, this would filter to show community tickets
+                renderTicketList(TICKETS_DATA);
+            }
+        }
+
+        // Function to vote on a ticket
+        function voteTicket(ticketId, voteType) {
+            const ticket = TICKETS_DATA.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            if (voteType === 'up') {
+                ticket.votes = Math.min(100, ticket.votes + 5);
+                ticket.confidence = Math.min(100, ticket.confidence + 3);
+                alert('Vote recorded! Thank you for your feedback.');
+            } else {
+                ticket.votes = Math.max(0, ticket.votes - 5);
+                ticket.confidence = Math.max(0, ticket.confidence - 5);
+                alert('Report submitted. Thank you for your feedback.');
+            }
+            
+            // Update the UI if this ticket is currently selected
+            if (currentTicketId === ticketId) {
+                selectTicket(ticketId);
+            }
+            
+            // Update the ticket list
+            renderTicketList(TICKETS_DATA);
+        }
+
+        // Function to post a comment
+        function postComment(ticketId) {
+            const ticket = TICKETS_DATA.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            const commentInput = document.querySelector('.comment-input');
+            const commentText = commentInput.value.trim();
+            
+            if (commentText === '') {
+                alert('Please enter a comment before posting.');
+                return;
+            }
+            
+            // Add new comment
+            const newComment = {
+                author: "You",
+                time: "Just now",
+                text: commentText
+            };
+            
+            ticket.comments.unshift(newComment);
+            
+            // Update the UI
+            selectTicket(ticketId);
+            
+            // Clear input
+            commentInput.value = '';
+            
+            alert('Comment posted successfully!');
+        }
+    </script>
+</body>
+</html>
